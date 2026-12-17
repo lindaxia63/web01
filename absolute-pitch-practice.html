@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Absolute Pitch 大俠版</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#ffffff; --accent:#3b6bd6; --text:#1f2430; --muted:#6b7280;
+    --key-white:#ffffff; --key-black:#20232b; --key-active:#3b6bd6;
+    --panel-bg:#ffffff; --border:#e2e5ea; --keyboard-bg:#e9ebef; --swatch-color:#3b6bd6;
+  }
+  body.theme-classic{
+    --bg:#f5f6f8; --card:#ffffff; --accent:#3b6bd6; --text:#1f2430; --muted:#6b7280;
+    --key-white:#ffffff; --key-black:#20232b; --key-active:#3b6bd6;
+    --panel-bg:#ffffff; --border:#e2e5ea; --keyboard-bg:#e9ebef; --swatch-color:#3b6bd6;
+  }
+  body.theme-jazz{
+    --bg:#241713; --card:#33221c; --accent:#d9a441; --text:#f3e6d6; --muted:#c2a98a;
+    --key-white:#f4e9d8; --key-black:#241713; --key-active:#d9a441;
+    --panel-bg:#2c1c17; --border:#4a352b; --keyboard-bg:#1a100d; --swatch-color:#d9a441;
+  }
+  body.theme-blues{
+    --bg:#161b2e; --card:#1f2742; --accent:#5b8cff; --text:#dbe3ff; --muted:#8593c2;
+    --key-white:#e7ebff; --key-black:#10142a; --key-active:#5b8cff;
+    --panel-bg:#1b2138; --border:#33406b; --keyboard-bg:#11152a; --swatch-color:#5b8cff;
+  }
+  body.theme-pop{
+    --bg:#fff4fb; --card:#ffffff; --accent:#ff3d9a; --text:#22102a; --muted:#9c6a9a;
+    --key-white:#ffffff; --key-black:#22102a; --key-active:#ff3d9a;
+    --panel-bg:#ffffff; --border:#ffd6ec; --keyboard-bg:#ffe6f4; --swatch-color:#ff3d9a;
+  }
+  body.theme-classical{
+    --bg:#f7f2e7; --card:#fffdf8; --accent:#8a6d3b; --text:#2e2a22; --muted:#8a8060;
+    --key-white:#fffdf8; --key-black:#2e2a22; --key-active:#8a6d3b;
+    --panel-bg:#fdf9f0; --border:#e3d7b8; --keyboard-bg:#efe6cf; --swatch-color:#8a6d3b;
+  }
+  body.theme-lofi{
+    --bg:#f1e9ec; --card:#fbf6f7; --accent:#c98ea6; --text:#4a3b42; --muted:#a68b93;
+    --key-white:#fbf6f7; --key-black:#4a3b42; --key-active:#c98ea6;
+    --panel-bg:#f6eef1; --border:#e6d3da; --keyboard-bg:#ecdfe3; --swatch-color:#c98ea6;
+  }
+  body.theme-electronic{
+    --bg:#0b0f19; --card:#121826; --accent:#38f0d8; --text:#d9fbf5; --muted:#6d8a92;
+    --key-white:#e6faf6; --key-black:#081018; --key-active:#ff3df0;
+    --panel-bg:#0f1522; --border:#22364a; --keyboard-bg:#080c14; --swatch-color:#38f0d8;
+  }
+  body.theme-rock{
+    --bg:#0e0e0f; --card:#1a1a1c; --accent:#e0263f; --text:#f5f5f6; --muted:#9a9a9d;
+    --key-white:#f0f0f1; --key-black:#0e0e0f; --key-active:#e0263f;
+    --panel-bg:#161617; --border:#2c2c2e; --keyboard-bg:#101011; --swatch-color:#e0263f;
+  }
+  body.theme-metal{
+    --bg:#101214; --card:#1b1e21; --accent:#8f9aa3; --text:#e5e8ea; --muted:#6d757c;
+    --key-white:#d9dde0; --key-black:#101214; --key-active:#c0392b;
+    --panel-bg:#17191c; --border:#2e3237; --keyboard-bg:#0c0d0f; --swatch-color:#8f9aa3;
+  }
+
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    min-height:100vh; padding:24px 16px 48px;
+    transition:background .35s ease,color .35s ease;
+  }
+  .app{ max-width:900px; margin:0 auto; }
+
+  .display-card{
+    background:var(--card); border:1px solid var(--border); border-radius:16px;
+    padding:28px 20px; text-align:center; margin-bottom:16px;
+    transition:background .35s ease,border-color .35s ease;
+  }
+  .note-display{
+    font-size:64px; font-weight:700; letter-spacing:1px; line-height:1;
+    min-height:74px; display:flex; align-items:center; justify-content:center;
+  }
+  .status-text{ margin-top:10px; color:var(--muted); font-size:14px; min-height:18px; }
+
+  .keyboard-wrap{
+    background:var(--keyboard-bg); border:1px solid var(--border); border-radius:16px;
+    padding:16px 12px; margin-bottom:16px; overflow-x:auto;
+    transition:background .35s ease,border-color .35s ease;
+  }
+  .keyboard{
+    position:relative; height:170px; display:inline-block;
+  }
+  .white-key{
+    position:absolute; top:0; width:40px; height:160px;
+    background:var(--key-white); border:1px solid var(--border); border-radius:0 0 6px 6px;
+    cursor:pointer; transition:background .2s ease, opacity .2s ease, border-color .35s ease;
+    z-index:1;
+  }
+  .black-key{
+    position:absolute; top:0; width:26px; height:100px;
+    background:var(--key-black); border-radius:0 0 4px 4px;
+    cursor:pointer; transition:background .2s ease, opacity .2s ease;
+    z-index:2;
+  }
+  .key.out-of-range{ opacity:.18; cursor:not-allowed; pointer-events:none; }
+  .key.active{ background:var(--key-active) !important; }
+  .key-label{
+    position:absolute; bottom:6px; left:0; right:0; text-align:center;
+    font-size:9px; color:var(--muted); pointer-events:none;
+  }
+
+  .controls{
+    background:var(--card); border:1px solid var(--border); border-radius:16px;
+    padding:20px; margin-bottom:16px; transition:background .35s ease,border-color .35s ease;
+  }
+  .control-group{ margin-bottom:18px; }
+  .control-group:last-child{ margin-bottom:0; }
+  .group-label{ font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:8px; }
+
+  .swatch-row{ display:flex; gap:10px; flex-wrap:wrap; }
+  .swatch{
+    width:30px; height:30px; border-radius:7px; border:2px solid transparent;
+    cursor:pointer; position:relative; transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+  }
+  .swatch:hover{ box-shadow:0 0 0 4px rgba(120,120,120,.15); }
+  .swatch.selected{ border-color:var(--text); transform:scale(1.12); box-shadow:0 0 10px rgba(0,0,0,.25); }
+  .swatch:hover::after{
+    content:attr(data-name); position:absolute; bottom:38px; left:50%; transform:translateX(-50%);
+    background:var(--text); color:var(--bg); font-size:11px; padding:3px 7px; border-radius:5px;
+    white-space:nowrap; pointer-events:none;
+  }
+  .theme-name{ margin-top:10px; font-size:13px; color:var(--muted); }
+
+  .row2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  label.field-label{ display:block; font-size:12px; color:var(--muted); margin-bottom:5px; }
+  select, input[type=number], input[type=range]{
+    width:100%; padding:8px 10px; border-radius:8px; border:1px solid var(--border);
+    background:var(--panel-bg); color:var(--text); font-size:14px;
+  }
+  input[type=range]{ padding:0; accent-color:var(--accent); }
+
+  .checkboxes{ display:flex; flex-direction:column; gap:8px; }
+  .checkboxes label{ display:flex; align-items:center; gap:8px; font-size:14px; cursor:pointer; }
+  .checkboxes input{ accent-color:var(--accent); width:16px; height:16px; }
+
+  .actions{ display:flex; gap:12px; }
+  button.main-btn{
+    flex:1; padding:14px 16px; border-radius:12px; border:none; cursor:pointer;
+    font-size:15px; font-weight:600; transition:filter .15s ease, transform .1s ease;
+  }
+  button.main-btn:active{ transform:scale(.98); }
+  #startBtn{ background:var(--accent); color:var(--bg); }
+  #replayBtn{ background:transparent; color:var(--text); border:1px solid var(--border); }
+  button.main-btn:hover{ filter:brightness(1.08); }
+
+  @media (max-width:520px){
+    .row2{ grid-template-columns:1fr; }
+    .note-display{ font-size:48px; }
+  }
+</style>
+</head>
+<body class="theme-classic">
+<div class="app">
+
+  <div class="display-card">
+    <div class="note-display" id="noteDisplay">？</div>
+    <div class="status-text" id="statusText">Press Start to begin</div>
+  </div>
+
+  <div class="keyboard-wrap">
+    <div class="keyboard" id="keyboard"></div>
+  </div>
+
+  <div class="controls">
+
+    <div class="control-group">
+      <div class="group-label">Theme</div>
+      <div class="swatch-row" id="swatchRow"></div>
+      <div class="theme-name" id="themeName">Classic</div>
+    </div>
+
+    <div class="control-group row2">
+      <div>
+        <label class="field-label">Low Range</label>
+        <select id="lowSelect"></select>
+      </div>
+      <div>
+        <label class="field-label">High Range</label>
+        <select id="highSelect"></select>
+      </div>
+    </div>
+
+    <div class="control-group row2">
+      <div>
+        <label class="field-label">Practice Mode</label>
+        <select id="modeSelect">
+          <option value="full">Full Session</option>
+          <option value="single">Single Note</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label">Scale Type</label>
+        <select id="scaleSelect">
+          <option value="white">C Major (White Keys)</option>
+          <option value="chromatic">Chromatic</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="control-group row2">
+      <div>
+        <label class="field-label">Interval (sec)</label>
+        <input type="number" id="intervalInput" min="1" max="15" step="1" value="3">
+      </div>
+      <div>
+        <label class="field-label">Volume</label>
+        <input type="range" id="volumeInput" min="0" max="100" value="70">
+      </div>
+    </div>
+
+    <div class="control-group row2">
+      <div>
+        <label class="field-label">Waveform</label>
+        <select id="waveformSelect">
+          <option value="triangle">Triangle</option>
+          <option value="sine">Sine</option>
+          <option value="square">Square</option>
+          <option value="sawtooth">Sawtooth</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label">Options</label>
+        <div class="checkboxes">
+          <label><input type="checkbox" id="autoNextCheck"> Auto Next</label>
+          <label><input type="checkbox" id="playTwiceCheck"> Play Twice</label>
+          <label><input type="checkbox" id="showAnswerCheck"> Show Answer</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="control-group actions">
+      <button class="main-btn" id="startBtn">Start (Enter)</button>
+      <button class="main-btn" id="replayBtn">Replay (R)</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Theme system ---------- */
+  const THEMES = [
+    {id:"classic", name:"Classic"},
+    {id:"jazz", name:"Jazz Club"},
+    {id:"blues", name:"Blues Bar"},
+    {id:"pop", name:"Pop Stage"},
+    {id:"classical", name:"Classical Hall"},
+    {id:"lofi", name:"Lo-fi"},
+    {id:"electronic", name:"Electronic"},
+    {id:"rock", name:"Rock Stage"},
+    {id:"metal", name:"Metal"}
+  ];
+  const swatchRow = document.getElementById("swatchRow");
+  const themeNameEl = document.getElementById("themeName");
+
+  function applyTheme(id){
+    document.body.className = "theme-" + id;
+    document.querySelectorAll(".swatch").forEach(s=>{
+      s.classList.toggle("selected", s.dataset.id === id);
+    });
+    const t = THEMES.find(t=>t.id===id) || THEMES[0];
+    themeNameEl.textContent = t.name;
+    try{ localStorage.setItem("pitchTheme", id); }catch(e){}
+  }
+
+  THEMES.forEach(t=>{
+    const sw = document.createElement("div");
+    sw.className = "swatch";
+    sw.dataset.id = t.id;
+    sw.dataset.name = t.name;
+    // read the swatch color straight from the theme's CSS vars by temporarily
+    // applying the class to a hidden probe, simpler: hardcode via computed style
+    swatchRow.appendChild(sw);
+    sw.addEventListener("click", ()=>applyTheme(t.id));
+  });
+
+  // color each swatch using the actual CSS variable value for that theme,
+  // by applying the theme class to a detached probe element and reading it back
+  (function colorSwatches(){
+    const probe = document.createElement("div");
+    probe.style.display = "none";
+    document.body.appendChild(probe);
+    document.querySelectorAll(".swatch").forEach(sw=>{
+      probe.className = "theme-" + sw.dataset.id;
+      const val = getComputedStyle(probe).getPropertyValue("--swatch-color").trim();
+      sw.style.background = val || "#888";
+    });
+    document.body.removeChild(probe);
+  })();
+
+  let savedTheme = "classic";
+  try{ savedTheme = localStorage.getItem("pitchTheme") || "classic"; }catch(e){}
+  applyTheme(savedTheme);
+
+  /* ---------- Note database ---------- */
+  const NOTE_NAMES = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+  const NATURALS = ["C","D","E","F","G","A","B"];
+  const notes = [];
+  for(let octave=1; octave<=8; octave++){
+    for(let st=0; st<12; st++){
+      const baseName = NOTE_NAMES[st];
+      const name = baseName + octave;
+      const totalSemitones = (octave-4)*12 + (st-9);
+      const frequency = 440 * Math.pow(2, totalSemitones/12);
+      const isBlack = baseName.includes("#");
+      const id = "key-" + baseName.replace("#","s") + "-" + octave;
+      notes.push({name, baseName, octave, semitone:st, frequency, isBlack, id});
+    }
+  }
+
+  /* ---------- Keyboard rendering ---------- */
+  const keyboardEl = document.getElementById("keyboard");
+  const WHITE_W = 40, WHITE_H = 160, BLACK_W = 26, BLACK_H = 100;
+  const BLACK_AFTER = {0:true,1:true,3:true,4:true,5:true}; // after C,D,F,G,A (semitone idx of preceding white)
+
+  let whiteIndex = 0;
+  const keyElements = {}; // id -> element
+
+  notes.forEach(note=>{
+    if(!note.isBlack){
+      const el = document.createElement("div");
+      el.className = "key white-key";
+      el.style.left = (whiteIndex * WHITE_W) + "px";
+      el.dataset.id = note.id;
+      keyboardEl.appendChild(el);
+      keyElements[note.id] = el;
+      note._whiteIndex = whiteIndex;
+      whiteIndex++;
+    }
+  });
+  // total width
+  keyboardEl.style.width = (whiteIndex * WHITE_W) + "px";
+
+  notes.forEach(note=>{
+    if(note.isBlack){
+      // find preceding white note (same octave, semitone-1)
+      const precedingSemitone = note.semitone - 1;
+      const preceding = notes.find(n=> n.octave===note.octave && n.semitone===precedingSemitone && !n.isBlack);
+      if(preceding && preceding._whiteIndex !== undefined){
+        const el = document.createElement("div");
+        el.className = "key black-key";
+        const left = (preceding._whiteIndex+1)*WHITE_W - BLACK_W/2;
+        el.style.left = left + "px";
+        el.dataset.id = note.id;
+        keyboardEl.appendChild(el);
+        keyElements[note.id] = el;
+      }
+    }
+  });
+
+  notes.forEach(note=>{
+    const el = keyElements[note.id];
+    if(!el) return;
+    el.addEventListener("click", ()=>{
+      if(el.classList.contains("out-of-range")) return;
+      playFrequency(note.frequency);
+    });
+  });
+
+  /* ---------- Range selects ---------- */
+  const lowSelect = document.getElementById("lowSelect");
+  const highSelect = document.getElementById("highSelect");
+  notes.forEach((note, idx)=>{
+    const o1 = document.createElement("option");
+    o1.value = idx; o1.textContent = note.name;
+    lowSelect.appendChild(o1);
+    const o2 = document.createElement("option");
+    o2.value = idx; o2.textContent = note.name;
+    highSelect.appendChild(o2);
+  });
+  const defaultLowIdx = notes.findIndex(n=>n.name==="C3");
+  const defaultHighIdx = notes.findIndex(n=>n.name==="C5");
+  lowSelect.value = defaultLowIdx;
+  highSelect.value = defaultHighIdx;
+
+  function updateRangeHighlight(){
+    let lo = parseInt(lowSelect.value,10);
+    let hi = parseInt(highSelect.value,10);
+    if(lo > hi){ [lo,hi] = [hi,lo]; }
+    notes.forEach((note, idx)=>{
+      const el = keyElements[note.id];
+      if(!el) return;
+      const inRange = idx>=lo && idx<=hi;
+      el.classList.toggle("out-of-range", !inRange);
+    });
+  }
+  lowSelect.addEventListener("change", updateRangeHighlight);
+  highSelect.addEventListener("change", updateRangeHighlight);
+  updateRangeHighlight();
+
+  /* ---------- Controls state ---------- */
+  const modeSelect = document.getElementById("modeSelect");
+  const scaleSelect = document.getElementById("scaleSelect");
+  const intervalInput = document.getElementById("intervalInput");
+  const volumeInput = document.getElementById("volumeInput");
+  const waveformSelect = document.getElementById("waveformSelect");
+  const autoNextCheck = document.getElementById("autoNextCheck");
+  const playTwiceCheck = document.getElementById("playTwiceCheck");
+  const showAnswerCheck = document.getElementById("showAnswerCheck");
+  const noteDisplay = document.getElementById("noteDisplay");
+  const statusText = document.getElementById("statusText");
+  const startBtn = document.getElementById("startBtn");
+  const replayBtn = document.getElementById("replayBtn");
+
+  function syncModeUI(){
+    if(modeSelect.value === "single"){
+      autoNextCheck.checked = false;
+      autoNextCheck.disabled = true;
+    } else {
+      autoNextCheck.disabled = false;
+    }
+  }
+  modeSelect.addEventListener("change", syncModeUI);
+  syncModeUI();
+
+  /* ---------- Audio engine ---------- */
+  let audioCtx = null;
+  function ensureAudioCtx(){
+    if(!audioCtx){
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if(audioCtx.state === "suspended"){
+      audioCtx.resume();
+    }
+    return audioCtx;
+  }
+  document.addEventListener("click", ()=>{ ensureAudioCtx(); }, {once:true});
+  document.addEventListener("keydown", ()=>{ ensureAudioCtx(); }, {once:true});
+
+  function playFrequency(freq){
+    const ctx = ensureAudioCtx();
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = waveformSelect.value;
+    osc.frequency.value = freq;
+    const vol = Math.max(0.0001, (parseInt(volumeInput.value,10)/100) * 0.35);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(vol, now + 0.02); // 20ms attack
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.02 + 1.4); // ~1.4s release
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 1.5);
+  }
+
+  /* ---------- Practice logic ---------- */
+  let pool = [];
+  let currentNote = null;
+  let autoTimer = null;
+  let revealed = false;
+
+  function getPool(){
+    let lo = parseInt(lowSelect.value,10);
+    let hi = parseInt(highSelect.value,10);
+    if(lo > hi){ [lo,hi] = [hi,lo]; }
+    let sub = notes.slice(lo, hi+1);
+    if(scaleSelect.value === "white"){
+      sub = sub.filter(n=> NATURALS.includes(n.baseName));
+    }
+    return sub;
+  }
+
+  function clearActiveKeys(){
+    document.querySelectorAll(".key.active").forEach(el=>el.classList.remove("active"));
+  }
+
+  function renderDisplay(){
+    if(!currentNote) return;
+    if(showAnswerCheck.checked){
+      noteDisplay.textContent = currentNote.name;
+      clearActiveKeys();
+      const el = keyElements[currentNote.id];
+      if(el) el.classList.add("active");
+      statusText.textContent = "Answer revealed";
+    } else {
+      noteDisplay.textContent = "？";
+      clearActiveKeys();
+      statusText.textContent = "Listening… (Space to reveal)";
+    }
+  }
+
+  function scheduleNextIfNeeded(){
+    if(autoTimer){ clearTimeout(autoTimer); autoTimer = null; }
+    if(modeSelect.value === "full" && autoNextCheck.checked){
+      const sec = Math.max(1, parseInt(intervalInput.value,10) || 3);
+      autoTimer = setTimeout(startNext, sec*1000);
+    }
+  }
+
+  function startNext(){
+    pool = getPool();
+    if(pool.length === 0){
+      statusText.textContent = "No notes in the current range/scale — widen your selection.";
+      return;
+    }
+    currentNote = pool[Math.floor(Math.random()*pool.length)];
+    renderDisplay();
+    playFrequency(currentNote.frequency);
+    if(playTwiceCheck.checked){
+      setTimeout(()=>{
+        if(currentNote) playFrequency(currentNote.frequency);
+      }, 780);
+    }
+    scheduleNextIfNeeded();
+  }
+
+  function replay(){
+    if(!currentNote) return;
+    playFrequency(currentNote.frequency);
+    if(playTwiceCheck.checked){
+      setTimeout(()=>{
+        if(currentNote) playFrequency(currentNote.frequency);
+      }, 780);
+    }
+  }
+
+  showAnswerCheck.addEventListener("change", renderDisplay);
+  startBtn.addEventListener("click", startNext);
+  replayBtn.addEventListener("click", replay);
+
+  document.addEventListener("keydown", (e)=>{
+    if(e.target.tagName === "SELECT" || e.target.tagName === "INPUT") return;
+    if(e.code === "Enter"){
+      e.preventDefault();
+      startNext();
+    } else if(e.code === "KeyR"){
+      e.preventDefault();
+      replay();
+    } else if(e.code === "Space"){
+      e.preventDefault();
+      showAnswerCheck.checked = !showAnswerCheck.checked;
+      renderDisplay();
+    }
+  });
+
+  // initial status
+  statusText.textContent = "Press Start to begin";
+})();
+</script>
+</body>
+</html>
